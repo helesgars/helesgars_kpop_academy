@@ -1,6 +1,6 @@
 # K-Pop Academy : Les Gardiennes des Lettres — documentation permanente
 
-Version 1.2.0 (25/12/2026). À lire en entier avant toute modification.
+Version 1.2.1 (29/12/2026). À lire en entier avant toute modification.
 
 ## 1. Objectifs
 Jeu web éducatif en français pour des enfants dès 5 ans non lecteurs, jouable en autonomie sur tablette Android (Chrome), de l'alphabet à la lecture autonome. Le parent pilote tout depuis un téléphone Android.
@@ -95,6 +95,7 @@ Serveur personnel (VMware ou Proxmox) : conteneur Debian, `apt install nginx`, c
 Avant de changer d'adresse : exporter les sauvegardes dans l'espace parent, puis les importer à la nouvelle adresse.
 
 ## 11. Historique
+- **1.2.1** (29/12/2026) : logo de l'application (`gen_icone.py`). Pour changer l'icône d'une appli installée, changer aussi le nom du fichier.
 - **1.2.0** (25/12/2026) : quartiers 2 à 5 (missions 13 à 60), objets mystères, mot secret, 25 récompenses, missions à rejouer.
 - **1.1.1** (25/12/2026) : consignes de lettres lentes et répétées, sons par syllabes, animations à la demande et mise en veille (chauffe).
 - **1.1.0** (25/12/2026) : voix naturelles, une par héroïne.
