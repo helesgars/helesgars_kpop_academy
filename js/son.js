@@ -12,7 +12,7 @@ const A=KPA.Son={vol,pret:false,surVoix:()=>{},
   setTimeout(async()=>{for(const n of['soline','naia','luna'])try{await A.paquet(n)}catch(e){}},2500)},
  parler(h){if(!KPA.VOIX[h])return;A.heroine=h;A.paquet(h).catch(()=>{})},
  // « trouve_B » = consigne, pause, lettre lente, pause, lettre répétée (rythme adapté à 5 ans, réglable ici)
- deplier(id){const m=typeof id==='string'&&/^(trouve|touche|chasse|pluie|voici|trace|oui|ca)_([A-Z])$/.exec(id);if(!m)return[id];const[,k,l]=m,n='nom_'+l,r=['av_'+k,300,n];if(k==='chasse'||k==='trace')r.push(350,'ap_'+k);if(k==='trouve'||k==='touche'||k==='chasse'||k==='pluie')r.push(700,n);return r},
+ deplier(id){const m=typeof id==='string'&&/^(trouve|touche|chasse|pluie|voici|trace|oui|ca|attrape|saute|nourris|vise|cherche)_([A-Z])$/.exec(id);if(!m)return[id];const[,k,l]=m,n='nom_'+l,r=['av_'+k,300,n];if(k==='chasse'||k==='trace')r.push(350,'ap_'+k);if(k==='trouve'||k==='touche'||k==='chasse'||k==='pluie'||k==='attrape'||k==='saute'||k==='nourris'||k==='vise'||k==='cherche')r.push(700,n);return r},
  source(id){if(KPA.VOIX.commun[id])return'commun';if(KPA.VOIX[A.heroine][id]&&packs[A.heroine])return A.heroine;return['soline','naia','luna'].find(h=>packs[h]&&KPA.VOIX[h][id])},
  async reveiller(){const c=A.contexte();if(c&&c.state!=='running')try{await c.resume()}catch(e){}},
  regler(v){Object.assign(vol,v);if(!ctx)return;const t=ctx.currentTime;bus.musique.gain.setTargetAtTime(vol.musique*.55,t,.05);bus.voix.gain.setTargetAtTime(vol.voix*1.25,t,.05);bus.bruitages.gain.setTargetAtTime(vol.bruitages*.6,t,.05)},

@@ -20,6 +20,20 @@ class Bot:
         for i in range(1,7): b.g.mouse.move(o['x']+(c['x']-o['x'])*i/6,o['y']+(c['y']-o['y'])*i/6)
         b.g.mouse.up()
     def pas(b):
+        a=b.g.evaluate("()=>{const s=KPA.cour;if(!s||!s.essai)return null;const a=s.essai();if(!a)return{t:'attend'};const k=KPA.U.k;for(const n of['x','y','x2','y2'])if(n in a)a[n]*=k;return a}")
+        if a:
+            if a['t']=='attend':return 'attend'
+            if a['t']=='tenir':
+                if a['on']!=getattr(b,'bas',False):
+                    b.g.mouse.move(a['x'],a['y']);(b.g.mouse.down if a['on'] else b.g.mouse.up)();b.bas=a['on']
+                return 'vol'
+            if getattr(b,'bas',False):b.g.mouse.up();b.bas=False
+            if a['t']=='glisse':b.glisse(a,{'x':a['x2'],'y':a['y2']})
+            else:
+                if random.random()<b.rate*.5:b.tap({'x':a['x']*random.uniform(.6,1.4),'y':a['y']});b.err+=1
+                else:b.tap(a)
+            return 'action'
+        if getattr(b,'bas',False):b.g.mouse.up();b.bas=False
         i=b.g.evaluate(INFO);q=' '.join(map(str,i.get('q',[])))
         if i.get('go'):return 'fin'
         if i.get('cof') and 'coffre' in q: b.tap(i['cof']);return 'coffre'
@@ -66,7 +80,7 @@ if __name__=='__main__':
         if D0:g.evaluate("d=>{const p=KPA.profil;p.missions=d;const k=Math.min(26,10+Math.round(d/3));KPA.Moteur.placer(p,KPA.ORDRE.slice(0,k),KPA.ORDRE.slice(0,k-6),KPA.ORDRE.slice(0,k-6));KPA.ITEMS.forEach(i=>i.mission<=d&&!p.possede.includes(i.id)&&p.possede.push(i.id))}",D0)
         for m in range(D0,D0+N):
             g.evaluate("""()=>{for(const k in KPA.profil.notions){KPA.profil.notions[k].pro-=30*36e5}if(%d%%2){KPA.profil.jours}}"""%m)
-            pl=g.evaluate("()=>{const f=KPA.Moteur._f||(KPA.Moteur._f=KPA.Moteur.planMission);KPA.Moteur.planMission=(p,n)=>KPA._pm=f(p,n);void KPA.X.mission();return KPA._pm.etapes.map(x=>x.j+':'+(x.l||[]).join(''))}")
+            pl=g.evaluate("()=>{const f=KPA._r||(KPA._r=KPA.rythme);KPA.rythme=(p,n,o)=>KPA._pm=f(p,n,o);void KPA.X.mission();return KPA._pm.etapes.map(x=>x.j+':'+(x.l||[]).join(''))}")
             t=time.time();r=B.jusqua(f"()=>KPA.profil.missions>{m}&&!KPA.cour.e.querySelector('[aria-label=Coffre]')&&!KPA.cour.e.querySelector('.rail')",150,f'mission {m+1}')
             print('mission',m+1,pl,r,round(time.time()-t),'s');g.wait_for_timeout(2500 if m in(2,5,8,11) else 900);g.screenshot(path=f'/tmp/r_m{m+1}.png')
         print(g.evaluate("()=>({missions:KPA.profil.missions,cristaux:KPA.profil.cristaux,album:KPA.profil.album.length,ami:KPA.profil.look.ami,diff:KPA.Moteur.diff(KPA.profil),objets:KPA.profil.possede.length,intro:KPA.Moteur.introduites(KPA.profil).length})"),'erreurs volontaires',B.err);print('CONSOLE',er);b.close()

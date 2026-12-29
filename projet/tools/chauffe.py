@@ -10,7 +10,7 @@ with sync_playwright() as p:
     cpu=lambda:sum(sum(q.cpu_times()[:2]) for q in psutil.process_iter() if 'chrom' in (q.name() or '') or 'headless' in (q.name() or ''))
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     m=lambda: {x['name']:x['value'] for x in s.send('Performance.getMetrics')['metrics']}
-    for n,js in[('accueil','KPA.X.accueil()'),('monde','KPA.X.monde()'),('ville','KPA.X.ville()'),('lettre',"KPA.X.libre('lettre')"),('micro',"KPA.X.libre('micro')"),('pluie',"KPA.X.libre('pluie')"),('loge','KPA.X.loge()'),('concert',"(KPA.dureeConcert=30000,KPA.X.concert())")]:
+    for n,js in[('accueil','KPA.X.accueil()'),('monde','KPA.X.monde()'),('ville','KPA.X.ville()'),('lettre',"KPA.X.libre('lettre')"),('micro',"KPA.X.libre('micro')"),('pluie',"KPA.X.libre('pluie')"),('glisse',"KPA.X.libre('glisse')"),('loge','KPA.X.loge()'),('concert',"(KPA.dureeConcert=30000,KPA.X.concert())")]:
         g=b.new_context(viewport={'width':915,'height':412},device_scale_factor=2).new_page();charge(g,u);g.evaluate(RAPIDE);g.evaluate(SETUP);g.evaluate('KPA.choisirProfil(KPA.profils[0])');s=g.context.new_cdp_session(g);s.send('Performance.enable')
         g.evaluate('void '+js);g.wait_for_timeout(1500)
         if n=='concert':g.click('[aria-label="Commencer le concert"]',force=True);g.wait_for_timeout(2500)

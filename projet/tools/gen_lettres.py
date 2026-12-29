@@ -6,7 +6,7 @@ from gen_voix import VOIX,SR,O,propre,net,score
 from voix_textes import NOM
 import difflib
 SYL={'M':'ma, mo, mi','L':'la, lo, li','S':'sa, so, si','R':'ra, ro, ri','F':'fa, fo, fi','N':'na, no, ni','P':'pa, po, pi','T':'ta, to, ti','V':'va, vo, vi','D':'da, do, di','J':'ja, jo, jou','C':'ca, co, cou','B':'ba, bo, bi','G':'ga, go, gou','Z':'za, zo, zi'}
-AV={'trouve':"Peux-tu trouver la lettre",'touche':"Touche la lettre",'chasse':"Trouve toutes les lettres",'pluie':"Attrape les étoiles avec la lettre",'voici':"Voici la lettre",'trace':"Avec ton doigt, trace la lettre",'oui':"Oui ! C'est la lettre",'ca':"Ça, c'est la lettre"}
+AV={'trouve':"Peux-tu trouver la lettre",'touche':"Touche la lettre",'chasse':"Trouve toutes les lettres",'pluie':"Attrape les étoiles avec la lettre",'voici':"Voici la lettre",'trace':"Avec ton doigt, trace la lettre",'oui':"Oui ! C'est la lettre",'ca':"Ça, c'est la lettre",'attrape':"Attrape la lettre",'saute':"Saute sur la lettre",'nourris':"Donne-lui la lettre",'vise':"Vise la lettre",'cherche':"Cherche la lettre"}
 AP={'chasse':"Elles sont cachées dans la ville !",'trace':"Suis l'étoile !"}
 sil=lambda s:np.zeros(int(s*SR))
 def prise(t,sid,sp,att=None,n=6):
@@ -24,7 +24,9 @@ if __name__=='__main__':
         for c,n in ({} if '--consignes' in sys.argv else NOM).items():
             s,y,r=prise(n+' !',sid,.76,[n,c,c+'.']);nom[c]=y;ecrit(h,'nom_'+c,y)
             if s<.9:print(h,'nom',c,round(s,2),r,round(len(y)/SR,2),flush=True)
-        av={k:prise(t+' :',sid,.86) for k,t in AV.items()};ap={k:prise(t,sid,.88) for k,t in AP.items()}
+        import os
+        neuf=lambda k:not os.path.exists(f'{O}/{h}/{k}.wav')
+        av={k:prise(t+' :',sid,.86) for k,t in AV.items() if neuf('av_'+k)};ap={k:prise(t,sid,.88) for k,t in AP.items() if neuf('ap_'+k)}
         for k,x in{**av,**ap}.items():
             if x[0]<.95:print(h,k,x[0],x[2])
         for k,x in av.items():ecrit(h,'av_'+k,x[1])

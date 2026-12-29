@@ -2,11 +2,11 @@
 (()=>{
 const U=KPA.U,M=KPA.Moteur,{un,al,el}=U,COUL=['#FF7EB6','#8E6BFF','#22C7C2','#FFB02E','#5B8CFF','#5CC96B'];
 const bravo=()=>'bravo'+(1+Math.random()*12|0),presque=()=>'presque'+(1+Math.random()*4|0),effort=()=>'effort'+(1+Math.random()*3|0);
-const fini=(c,k,r)=>{if(k)M.noter(c.p,k,r);c.res.push(!!r.autonome);let n=r.autonome?2:1;c.p.cristaux+=n;c.gagnes+=n;c.maj&&c.maj();KPA.enregistrer()};
+const fini=(c,k,r)=>{if(k)M.noter(c.p,k,r);c.res.push(!!r.autonome);let n=r.autonome?2:1;c.p.cristaux+=n;c.gagnes+=n;c.maj&&c.maj();KPA.serie(c,!!r.autonome);KPA.enregistrer()};KPA.fini=fini;
 const let_=(t)=>`<span class="lettre ${t.length>1?'long':''}">${t}</span>`;
 KPA.bouton_lettre=(t,co,cl='choix')=>el(`<button class="${cl}" aria-label="${t}">${KPA.cristal(co||un(COUL))}${let_(t)}</button>`);
 // Question à choix avec aide progressive. opts=[{v,html|el}], bon=v. Renvoie {autonome,…}
-async function question(c,{consigne,bon,opts,nommer,cle,oui,cont}){
+async function question(c,{consigne,bon,opts,nommer,cle,oui,cont,surBon,garde}){
  const {s,g}=c,G=cont||el('<div class="grille" style="padding-right:92px"></div>',c.z);let err=0,ind=0,conf=null,fin=false,dernier=Date.now();
  const cs=M.mel(COUL),bt=M.mel(opts).map((o,i)=>{const b=o.el||KPA.bouton_lettre(o.v,cs[i%6]);b._v=o.v;b.style.animationDelay=i*.07+'s';G.append(b);return b}),B=bt.find(b=>b._v===bon);
  const indice=n=>{if(fin)return;ind++;if(n>=2){B.classList.add('brille');if(!s.e.querySelector('.main')){const q=U.pos(B),m=el(KPA.IC.main,s.e);m.style.left=q.x+6+'px';m.style.top=q.y+24+'px'}}else{const f=bt.filter(b=>b!==B&&!b.classList.contains('efface'));if(f.length>1)f.slice(1).forEach(b=>b.classList.add('efface'));else B.classList.add('brille')}};
@@ -18,9 +18,9 @@ async function question(c,{consigne,bon,opts,nommer,cle,oui,cont}){
     if(err>=2)indice(err>=3||bt.filter(q=>!q.classList.contains('efface')).length<=2?2:1);
     s.dire([...(nommer?nommer(b._v):[]),err===1?presque():err===2?'indice':'solution',600,...consigne.slice(-5)])}}))});
  c.aider=null;s.e.querySelectorAll('.main').forEach(m=>m.remove());
- const autonome=!err&&!ind;B.classList.remove('brille');B.classList.add('gagne');const q=U.pos(B);U.eclat(q.x,q.y,26);KPA.Son.fx('bien');g&&g.joie();bt.forEach(b=>b!==B&&b.classList.add('efface'));
+ const autonome=!err&&!ind;B.classList.remove('brille');if(!garde)B.classList.add('gagne');surBon&&surBon(B);const q=U.pos(B);U.eclat(q.x,q.y,26);KPA.Son.fx('bien');g&&g.joie();bt.forEach(b=>b!==B&&b.classList.add('efface'));
  fini(c,cle,{ok:true,autonome,erreurs:err,indices:ind,confondu:conf});
- await s.dire([autonome?bravo():effort(),...(oui||[])]);await s.attendre(150);if(!cont)G.remove();else bt.forEach(b=>b.remove());return{autonome,err}}
+ await s.dire([autonome?bravo():effort(),...(oui||[])]);await s.attendre(150);if(!cont)G.remove();else bt.forEach(b=>(garde&&b===B)||b.remove());return{autonome,err}}
 KPA.question=question;
 const J=KPA.jeux={};
 // Découverte guidée : grande lettre, mot, petite lettre et son

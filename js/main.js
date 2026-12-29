@@ -7,7 +7,7 @@ const def={profils:[],pin:null,dernier:null,reglages:{son:{musique:.5,voix:1,bru
 const e=await S.lire('etat');KPA.etat=e?{...def,...e,reglages:{...def.reglages,...e.reglages,son:{...def.reglages.son,...(e.reglages||{}).son}}}:def;
 KPA.profils=[];for(const id of KPA.etat.profils){const p=await S.lire('profil:'+id);if(p){const v=KPA.nouveauProfil((p.look&&KPA.HEROINES[p.look.h])?p.look.h:'soline',p.couleur,p.symbole);KPA.profils.push({...v,...p,look:{...v.look,...p.look},reglages:{...v.reglages,...p.reglages}});
  // récompenses de missions déjà terminées mais ajoutées par une mise à jour : offertes, jamais retirées
- const z=KPA.profils[KPA.profils.length-1];KPA.ITEMS.forEach(i=>{if((i.base||i.mission<=z.missions)&&!z.possede.includes(i.id))z.possede.push(i.id)})}}
+ const z=KPA.profils[KPA.profils.length-1];if(!z.court){z.court=1;if(z.reglages.exercices===6)z.reglages.exercices=5}KPA.ITEMS.forEach(i=>{if((i.base||i.mission<=z.missions)&&!z.possede.includes(i.id))z.possede.push(i.id)})}}
 KPA.appliquerCalme();Object.assign(KPA.Son.vol,KPA.etat.reglages.son);KPA.musiques=await S.musiques();
 const imgs=['accueil','calme','carte','ville'].map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=`img/${n}.webp`}));
 try{const dp=KPA.profils.find(p=>p.id===KPA.etat.dernier);await KPA.Son.charger(dp?dp.look.h:'soline',p=>j.style.width=10+p*88+'%')}catch(x){document.getElementById('avis').textContent="Les voix n'ont pas pu être chargées. Vérifiez la connexion puis rouvrez le jeu."}
