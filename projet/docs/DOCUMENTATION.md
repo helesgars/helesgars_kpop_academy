@@ -1,6 +1,6 @@
 # K-Pop Academy : Les Gardiennes des Lettres — documentation permanente
 
-Version 1.3.0 (29/12/2026). À lire en entier avant toute modification.
+Version 1.4.0 (29/12/2026). À lire en entier avant toute modification.
 
 ## 1. Objectifs
 Jeu web éducatif en français pour des enfants dès 5 ans non lecteurs, jouable en autonomie sur tablette Android (Chrome), de l'alphabet à la lecture autonome. Le parent pilote tout depuis un téléphone Android.
@@ -24,6 +24,7 @@ Le cahier des charges complet du parent est dans la conversation d'origine ; sa 
 | js/scene.js | mise à l'échelle, transitions, particules, guide, glisser-déposer |
 | js/jeux.js | les 10 mini-jeux (`KPA.jeux.x = async c => …`) |
 | js/action.js | jeux d'action, pouvoir, portes, grand défi, ordre de déblocage (`KPA.DEBLOQUE`) et rythme des missions (`KPA.rythme`) |
+| js/bebes.js | œuf magique, bébés, nid |
 | js/ecrans.js | accueil, profils, histoire, découverte, cartes, mission, coffre, album |
 | js/loge-concert.js | loge et concerts |
 | js/parent.js | espace parent |
@@ -37,6 +38,8 @@ Ajouter une discipline (chiffres…) : nouveaux types de notions `type:valeur` d
 **Chauffe et batterie** : aucune animation infinie au repos. Gestes brefs `.vie` et `.clin` donnés par scene.js, `.flotte` et `.gros` s'arrêtent seuls, particules à 30 images/s, veille après 75 s sans toucher (sauf `s.occupe`). Mesurer avec `tools/chauffe.py`.
 
 **Ajouter des missions** : compléter `KPA.QUARTIERS` par bloc de 12 (décor `img/<id>.webp`, compagnon dans art-amis.js, phrases `quartier_<id>` et `gagne_<ami>`), adapter le contrôle `_q==48` de voix_textes.py, puis gen_voix.py, pack_voix.py, gen_sw.py. Une mission rejouée ne donne que des cristaux. Les récompenses de missions déjà faites, ajoutées après coup, sont offertes au chargement (main.js). Après la dernière mission, les thèmes tournent sans fin.
+
+**Contre les réponses au hasard (ne pas défaire)** : les réponses restent inactives jusqu'à ce que la lettre ait été dite une fois ; après une erreur, pause d'écoute (`KPA.ecoute`, plus longue si les touchers sont rapides), réponses mélangées (`KPA.melanger`), **aucune mauvaise réponse n'est retirée** ; 2e erreur : la réponse est montrée puis à retrouver de mémoire ; 3e : elle brille. Premier coup = 3 cristaux et chaleur pour l'œuf, sinon 1 cristal et fête discrète. Mesure : `hasard.py URL` (1.3.0 : 23 cristaux au hasard contre 50 en réfléchissant ; 1.4.0 : 5 contre 44). Les touchers rapides et faux sont comptés dans `jours[j].pif`.
 
 **Règles de plaisir de jeu** : une seule nouveauté par mission, annoncée par `annonceJeu` ; `profil.intro` garde ce qui a été présenté (une ancienne partie reçoit donc les nouveautés une par une). Action et apprentissage alternés, jeux les moins récents d'abord, grand défi toutes les 6 missions. On ne perd jamais. Tout nouveau jeu d'action doit : utiliser `cible`/`note` pour nourrir le moteur, `boucle` (40 images/s, arrêt automatique), fournir `s.essai` pour le robot et `c.aider`. Le pouvoir compte comme une aide. Vérifier avec `jeux_shot.py L H`.
 
@@ -98,6 +101,7 @@ Serveur personnel (VMware ou Proxmox) : conteneur Debian, `apt install nginx`, c
 Avant de changer d'adresse : exporter les sauvegardes dans l'espace parent, puis les importer à la nouvelle adresse.
 
 ## 11. Historique
+- **1.4.0** (29/12/2026) : règle « écouter avant de toucher », œuf magique, 24 bébés et nid, temps de jeu par session. Motif : les enfants tapaient au hasard jusqu'à trouver.
 - **1.3.0** (29/12/2026) : 7 jeux d'action, pouvoirs, portes, grand défi (Coquillon), missions raccourcies à 5 étapes. Motif : les enfants se lassaient après les premières missions.
 - **1.2.1** (29/12/2026) : logo de l'application (`gen_icone.py`). Pour changer l'icône d'une appli installée, changer aussi le nom du fichier.
 - **1.2.0** (25/12/2026) : quartiers 2 à 5 (missions 13 à 60), objets mystères, mot secret, 25 récompenses, missions à rejouer.

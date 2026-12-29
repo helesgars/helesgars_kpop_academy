@@ -2,25 +2,44 @@
 (()=>{
 const U=KPA.U,M=KPA.Moteur,{un,al,el}=U,COUL=['#FF7EB6','#8E6BFF','#22C7C2','#FFB02E','#5B8CFF','#5CC96B'];
 const bravo=()=>'bravo'+(1+Math.random()*12|0),presque=()=>'presque'+(1+Math.random()*4|0),effort=()=>'effort'+(1+Math.random()*3|0);
-const fini=(c,k,r)=>{if(k)M.noter(c.p,k,r);c.res.push(!!r.autonome);let n=r.autonome?2:1;c.p.cristaux+=n;c.gagnes+=n;c.maj&&c.maj();KPA.serie(c,!!r.autonome);KPA.enregistrer()};KPA.fini=fini;
+const fini=(c,k,r)=>{if(k)M.noter(c.p,k,r);c.res.push(!!r.autonome);let n=r.autonome?3:1;if(k&&r.autonome)KPA.oeuf.chauffe(c);if(r.autonome)c.p.hate=Math.max(0,(c.p.hate||0)-.75);c.p.cristaux+=n;c.gagnes+=n;c.maj&&c.maj();KPA.serie(c,!!r.autonome);KPA.enregistrer()};KPA.fini=fini;
 const let_=(t)=>`<span class="lettre ${t.length>1?'long':''}">${t}</span>`;
 KPA.bouton_lettre=(t,co,cl='choix')=>el(`<button class="${cl}" aria-label="${t}">${KPA.cristal(co||un(COUL))}${let_(t)}</button>`);
-// Question à choix avec aide progressive. opts=[{v,html|el}], bon=v. Renvoie {autonome,…}
+// ÉCOUTER AVANT DE TOUCHER. Après une erreur : le jeu se fige, on réécoute, les réponses changent de place.
+// Aucune mauvaise réponse n'est retirée : taper au hasard ne mène à rien. Plus on tape vite, plus la pause est longue.
+const hate=(c,v)=>{c.p.hate=Math.max(0,Math.min(3,(c.p.hate||0)+v))};
+KPA.ecoute=async(c,mots,faute)=>{const{s,p}=c;if(s.gel)return;s.gel=true;const an=s.e.getAnimations({subtree:true}).filter(a=>!(a instanceof CSSAnimation)&&!(a instanceof CSSTransition)&&a.playState==='running');an.forEach(a=>a.pause());
+ const h=p.hate||0,v=el(`<div class="pause-ecoute" aria-label="On écoute"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="74" fill="#fff"/><circle cx="80" cy="80" r="70" fill="none" stroke="#E2D4FA" stroke-width="8"/><circle class="tour" cx="80" cy="80" r="70" fill="none" stroke="#7B4FE0" stroke-width="8" stroke-linecap="round" stroke-dasharray="440" transform="rotate(-90 80 80)"/><path d="M62 104C62 120 84 122 86 106C88 94 106 90 106 68C106 48 92 38 78 38C62 38 52 50 52 64" stroke="#FF9A6B" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M68 66C68 56 88 54 88 68C88 78 74 78 76 90" stroke="#FFC29A" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M122 54Q132 70 122 88" stroke="#22C7C2" stroke-width="7" fill="none" stroke-linecap="round"/></svg></div>`,s.e);
+ const t=h>=1||faute>1?'temps'+(1+Math.random()*3|0):presque(),mini=900+h*800;v.querySelector('.tour').style.animationDuration=Math.max(2600,mini)/1000+'s';
+ await Promise.all([s.dire([...(mots.avant||[]),t,450,...(mots.apres||[])]),s.attendre(mini)]);v.remove();an.forEach(a=>{try{a.play()}catch(e){}});s.gel=false};
+// mélange l'emplacement d'éléments, qu'ils soient en ligne ou placés librement
+KPA.melanger=(es,cle)=>{if(es.length<2)return;if(es[0].style.position==='absolute'||es[0].style.left||es[0].style.top){const ks=cle||['left','top','bottom'],v=es.map(e=>[ks.map(k=>e.style[k]),e._x]);let o=v,g=0;do o=M.mel(v);while(o[0]===v[0]&&g++<6);es.forEach((e,i)=>{ks.forEach((k,j)=>e.style[k]=o[i][0][j]);e._x=o[i][1]})}else{const p=es[0].parentElement,a=[...p.children];let o,g=0;do o=M.mel(es);while(o[0]===a[0]&&g++<6);o.forEach(e=>p.append(e))}};
+// Question à choix. opts=[{v,el}], bon=v. Renvoie {autonome,err}
 async function question(c,{consigne,bon,opts,nommer,cle,oui,cont,surBon,garde}){
- const {s,g}=c,G=cont||el('<div class="grille" style="padding-right:92px"></div>',c.z);let err=0,ind=0,conf=null,fin=false,dernier=Date.now();
- const cs=M.mel(COUL),bt=M.mel(opts).map((o,i)=>{const b=o.el||KPA.bouton_lettre(o.v,cs[i%6]);b._v=o.v;b.style.animationDelay=i*.07+'s';G.append(b);return b}),B=bt.find(b=>b._v===bon);
- const indice=n=>{if(fin)return;ind++;if(n>=2){B.classList.add('brille');if(!s.e.querySelector('.main')){const q=U.pos(B),m=el(KPA.IC.main,s.e);m.style.left=q.x+6+'px';m.style.top=q.y+24+'px'}}else{const f=bt.filter(b=>b!==B&&!b.classList.contains('efface'));if(f.length>1)f.slice(1).forEach(b=>b.classList.add('efface'));else B.classList.add('brille')}};
- c.aider=()=>{indice(ind+1);s.dire([ind>1?'solution':'indice'])};
- const rep=await new Promise(r=>{s.annonce(consigne);const it=setInterval(()=>{if(!s.vivante||fin)return clearInterval(it);const t=Date.now()-dernier;if(t>15000&&!U.dort&&!document.hidden){dernier=Date.now();s.dire(s.consigne)}},1000);
-  bt.forEach(b=>b.addEventListener('pointerdown',x=>{x.preventDefault();if(fin||b.classList.contains('efface'))return;dernier=Date.now();
-   if(b===B){fin=true;clearInterval(it);r()}
-   else{err++;conf=conf||b._v;b.classList.add('nope');KPA.Son.fx('doux');setTimeout(()=>b.classList.add('efface'),380);g&&g.pense();setTimeout(()=>g&&g.pense(false),1400);
-    if(err>=2)indice(err>=3||bt.filter(q=>!q.classList.contains('efface')).length<=2?2:1);
-    s.dire([...(nommer?nommer(b._v):[]),err===1?presque():err===2?'indice':'solution',600,...consigne.slice(-5)])}}))});
- c.aider=null;s.e.querySelectorAll('.main').forEach(m=>m.remove());
- const autonome=!err&&!ind;B.classList.remove('brille');if(!garde)B.classList.add('gagne');surBon&&surBon(B);const q=U.pos(B);U.eclat(q.x,q.y,26);KPA.Son.fx('bien');g&&g.joie();bt.forEach(b=>b!==B&&b.classList.add('efface'));
- fini(c,cle,{ok:true,autonome,erreurs:err,indices:ind,confondu:conf});
- await s.dire([autonome?bravo():effort(),...(oui||[])]);await s.attendre(150);if(!cont)G.remove();else bt.forEach(b=>(garde&&b===B)||b.remove());return{autonome,err}}
+ const {s,g}=c,G=cont||el('<div class="grille" style="padding-right:92px"></div>',c.z);let err=0,ind=0,conf=null,fin=false,pret=false,reveil=0,dernier=Date.now(),occ=false;
+ const cs=M.mel(COUL),bt=M.mel(opts).map((o,i)=>{const b=o.el||KPA.bouton_lettre(o.v,cs[i%6]);b._v=o.v;b.style.animationDelay=i*.07+'s';G.append(b);return b}),B=bt.find(b=>b._v===bon),ouverts=()=>bt.filter(b=>!b.classList.contains('efface'));
+ const dort=()=>{pret=false;bt.forEach(b=>b.classList.add('somme'))},eveil=()=>{if(pret||fin||occ)return;pret=true;reveil=Date.now();dernier=reveil;bt.forEach(b=>b.classList.remove('somme'))};
+ // les réponses s'ouvrent dès que la lettre (ou le son) a été dite une fois
+ const demande=async()=>{dort();const mot=/^(nom|son)_/;KPA.Son.surClip=id=>{if(mot.test(id))eveil()};await s.annonce(consigne);KPA.Son.surClip=null;eveil()};
+ const montrer=()=>{B.classList.add('brille');if(!s.e.querySelector('.main')){const q=U.pos(B),m=el(KPA.IC.main,s.e);m.style.left=q.x+6+'px';m.style.top=q.y+24+'px'}};
+ c.aider=n=>{if(fin||occ)return;ind++;const k=n||ind;if(k===1){dort();s.dire(['indice',300,...consigne]).then(eveil);const f=ouverts().filter(b=>b!==B);f.length>2&&f[0].classList.add('efface')}else if(k===2){ouverts().filter(b=>b!==B).slice(1).forEach(b=>b.classList.add('efface'));s.dire('indice')}else{montrer();s.dire('solution')}};
+ await new Promise(r=>{demande();const it=setInterval(()=>{if(!s.vivante||fin)return clearInterval(it);if(pret&&Date.now()-dernier>15000&&!U.dort&&!document.hidden){dernier=Date.now();s.dire(s.consigne)}},1000);let tot=0;
+  bt.forEach(b=>b.addEventListener('pointerdown',async x=>{x.preventDefault();if(fin||occ||b.classList.contains('efface'))return;
+   if(!pret){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');if(++tot===3)hate(c,.5);return}
+   const vite=Date.now()-reveil<900;dernier=Date.now();
+   if(b===B){fin=true;clearInterval(it);KPA.Son.surClip=null;r();return}
+   err++;occ=true;conf=conf||b._v;hate(c,vite?1:.4);if(vite){const j=M.jour(c.p);j.pif=(j.pif||0)+1}
+   b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),450);KPA.Son.fx('doux');dort();g&&g.pense();s.e.querySelectorAll('.main').forEach(m=>m.remove());B.classList.remove('brille');
+   await KPA.ecoute(c,{avant:nommer?[...nommer(b._v),350]:[]},err);g&&g.pense(false);
+   // deuxième erreur : on montre la réponse un instant, puis elle est à retrouver de mémoire
+   if(err===2){const m=el(`<div class="modele"><div class="carton">${B.innerHTML}</div></div>`,s.e);KPA.Son.fx('magie',.6);await s.dire(['retiens',250,...(oui&&oui.length&&!nommer?oui:cle&&/^(nom|min|son)/.test(cle)?['comme_'+cle.slice(-1)]:[])]);await s.attendre(700);m.remove()}
+   KPA.melanger(bt);KPA.Son.fx('whoosh',.5,1.3);if(err===1)await s.dire('change');occ=false;await demande();if(err>=3&&!fin)montrer()}))});
+ c.aider=null;KPA.Son.surClip=null;s.e.querySelectorAll('.main').forEach(m=>m.remove());bt.forEach(b=>b.classList.remove('somme'));
+ const autonome=!err&&!ind;B.classList.remove('brille');if(!garde)B.classList.add('gagne');surBon&&surBon(B);const q=U.pos(B);bt.forEach(b=>b!==B&&b.classList.add('efface'));
+ // vraie fête pour le premier coup, encouragement discret sinon
+ if(autonome){U.eclat(q.x,q.y,34);KPA.Son.fx('bien');g&&g.joie()}else{U.eclat(q.x,q.y,8);KPA.Son.fx('cristal',.7)}
+ fini(c,cle,{ok:true,autonome,erreurs:err,indices:ind,confondu:conf});c.nq=(c.nq||0)+1;
+ await s.dire([autonome?(c.nq%4===1&&!KPA.oeuf.complet(c.p)?'premier1':Math.random()<.35?'premier'+(2+Math.random()*2|0):bravo()):effort(),...(oui||[])]);await s.attendre(150);if(!cont)G.remove();else bt.forEach(b=>(garde&&b===B)||b.remove());return{autonome,err}}
 KPA.question=question;
 const J=KPA.jeux={};
 // Découverte guidée : grande lettre, mot, petite lettre et son
@@ -46,15 +65,15 @@ J.chasse=async c=>{const{s,p}=c,l=M.choisir(p,'nom',1,c.l)[0],nb=3+Math.min(2,c.
  let reste=Math.min(nb,Math.max(1,pl.length-1)),err=0,ind=0,conf=null;const formes=[f=>`<svg viewBox="0 0 100 100"><path d="M50 82L46 92H54Z" fill="${f}"/><ellipse cx="50" cy="46" rx="38" ry="42" fill="${f}"/><circle cx="50" cy="46" r="29" fill="#fff" opacity=".93"/></svg>`,f=>`<svg viewBox="0 0 100 100"><circle cx="28" cy="58" r="22" fill="${f}"/><circle cx="50" cy="42" r="32" fill="${f}"/><circle cx="74" cy="58" r="21" fill="${f}"/><rect x="10" y="54" width="82" height="27" rx="13" fill="${f}"/><circle cx="50" cy="50" r="29" fill="#fff" opacity=".93"/></svg>`,f=>`<svg viewBox="0 0 100 100">${KPA.formes.fleur(50,50,44,f,'#fff')}<circle cx="50" cy="50" r="29" fill="#fff"/></svg>`,f=>`<svg viewBox="0 0 100 100"><rect x="8" y="8" width="84" height="84" rx="20" fill="${f}"/><rect x="20" y="20" width="60" height="60" rx="14" fill="#fff"/></svg>`];
  const panier=el(`<div class="compteur" style="left:50%;top:96px;transform:translateX(-50%);z-index:12;pointer-events:none;padding:0 16px">${Array.from({length:reste},()=>`<svg viewBox="0 0 40 46" style="opacity:.25">${KPA.gem.replace(/<\/?svg[^>]*>/g,'')}</svg>`).join('')}</div>`,s.e),total=reste;
  await new Promise(r=>{const bs=pl.map((q,i)=>{const t=i<total?l:pg[i%pg.length],b=el(`<button class="badge flotte" aria-label="${t}" style="left:${q[0]-56}px;top:${q[1]-56}px;animation-delay:-${al(0,3)}s">${un(formes)(un(COUL))}${let_(t)}</button>`,pan);
-   b.addEventListener('pointerdown',x=>{x.preventDefault();if(b._f)return;if(t===l){b._f=1;b.classList.remove('brille');b.classList.add('pris');U.eclat(q[0],q[1],20);KPA.Son.fx('cristal');panier.children[total-reste].style.opacity=1;reste--;if(!reste)r();else s.dire(['nom_'+l])}else{err++;conf=conf||t;KPA.Son.fx('doux');b.classList.add('nope');setTimeout(()=>{b.classList.remove('nope');b.classList.add('efface')},420);s.dire(['ca_'+t,err>2?'indice':presque()]);if(err>2){ind++;bs.filter(z=>z._t===l&&!z._f).forEach(z=>z.classList.add('brille'))}}});b._t=t;return b});
+   b.addEventListener('pointerdown',x=>{x.preventDefault();if(b._f)return;if(t===l){b._f=1;b.classList.remove('brille');b.classList.add('pris');U.eclat(q[0],q[1],20);KPA.Son.fx('cristal');panier.children[total-reste].style.opacity=1;reste--;if(!reste)r();else s.dire(['nom_'+l])}else{err++;conf=conf||t;KPA.Son.fx('doux');b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),420);hate(c,.5);KPA.ecoute(c,{avant:['ca_'+t,300],apres:['touche_'+l]},err);if(err>2){ind++;bs.filter(z=>z._t===l&&!z._f).forEach(z=>z.classList.add('brille'))}}});b._t=t;return b});
   c.aider=()=>{ind++;bs.filter(z=>z._t===l&&!z._f).slice(0,1).forEach(z=>z.classList.add('brille'));s.dire('indice')};s.annonce(['chasse_'+l])});
  c.aider=null;c.g.joie();fini(c,'nom:'+l,{ok:true,autonome:err<=(c.d>1?1:0)&&!ind,erreurs:err,indices:ind,confondu:conf});await s.dire([bravo(),'oui_'+l]);pan.remove();panier.remove()};
 // 05 La pluie d'étoiles
 J.pluie=async c=>{const{s,p,z}=c,l=M.choisir(p,'nom',1,c.l)[0],pg=M.pieges(p,l,2+c.d,c.d),but=4+Math.min(2,c.d);let pris=0,err=0,ind=0,conf=null,sans=0;const Z=el('<div style="position:absolute;inset:0"></div>',z),jg=el(`<div class="compteur" style="pointer-events:none;right:20px;bottom:20px;padding:0 14px;gap:4px">${Array.from({length:but},()=>`<svg viewBox="0 0 60 60" style="width:36px;opacity:.25">${KPA.formes.etoile(30,32,24,'#FFB02E')}</svg>`).join('')}</div>`,s.e);const lw=U.W-270;let voie=0;
- s.annonce(['pluie_'+l]);await new Promise(r=>{let fin=false;const pose=()=>{if(fin||!s.vivante)return;if(Z.children.length>=6)return;const bon=sans>=2||Math.random()<.45;sans=bon?0:sans+1;const t=bon?l:un(pg),nv=Math.max(3,lw/170|0);voie=(voie+1+(Math.random()*(nv-1)|0))%nv;
+ s.annonce(['pluie_'+l]);await new Promise(r=>{let fin=false;const pose=()=>{if(fin||!s.vivante||s.gel)return;if(Z.children.length>=6)return;const bon=sans>=2||Math.random()<.45;sans=bon?0:sans+1;const t=bon?l:un(pg),nv=Math.max(3,lw/170|0);voie=(voie+1+(Math.random()*(nv-1)|0))%nv;
    const b=el(`<button class="etoile-tombe" aria-label="${t}" style="left:${voie*(lw/nv)+(lw/nv-138)/2}px;top:0"><svg viewBox="0 0 60 60">${KPA.formes.etoile(30,31,27,bon&&ind?'#FFE36B':un(['#FFC2E4','#D5C4FF','#B5F3EC','#FFE9A0','#C5DAFF']))}</svg>${let_(t)}</button>`,Z);
    const a=b.animate([{transform:'translateY(-240px) rotate(-8deg)'},{transform:`translateY(${U.H}px) rotate(8deg)`}],{duration:(12-c.d*1.2)*1000,easing:'linear'});a.onfinish=()=>b.remove();
-   b.addEventListener('pointerdown',x=>{x.preventDefault();if(b._f||fin)return;b._f=1;const q=U.pos(b);if(t===l){U.eclat(q.x,q.y,22);KPA.Son.fx('cristal',1,1+pris*.06);b.remove();const h=jg.children[pris];h.style.opacity=1;pris++;c.g.joie();if(pris>=but){fin=true;r()}else if(pris%2)s.dire('nom_'+l)}else{err++;conf=conf||t;KPA.Son.fx('doux');a.pause();b.classList.add('efface');setTimeout(()=>b.remove(),500);s.dire(['ca_'+t,'touche_'+l])}})};
+   b.addEventListener('pointerdown',x=>{x.preventDefault();if(b._f||fin)return;b._f=1;const q=U.pos(b);if(t===l){U.eclat(q.x,q.y,22);KPA.Son.fx('cristal',1,1+pris*.06);b.remove();const h=jg.children[pris];h.style.opacity=1;pris++;c.g.joie();if(pris>=but){fin=true;r()}else if(pris%2)s.dire('nom_'+l)}else{err++;conf=conf||t;KPA.Son.fx('doux');b._f=0;b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),450);hate(c,.5);KPA.ecoute(c,{avant:['ca_'+t,300],apres:['attrape_'+l]},err)}})};
   pose();setTimeout(pose,900);s.tous(1700,pose);c.aider=()=>{ind++;s.dire(['touche_'+l]);[...Z.children].filter(b=>b.getAttribute('aria-label')===l).forEach(b=>b.classList.add('brille'))}});
  c.aider=null;Z.remove();jg.remove();U.confettis(30);fini(c,'nom:'+l,{ok:true,autonome:err<=1&&!ind,erreurs:err,indices:ind,confondu:conf});await s.dire([bravo()])};
 // 03 Les paires magiques
@@ -62,7 +81,7 @@ J.paires=async c=>{const{s,z,p}=c,im=M.introduites(p).filter(l=>M.connu(p,'nom:'
  const Hz=U.H-130,pas=Hz/u.length,t=Math.min(150,pas-16),W=U.W-270,A=M.mel(u),B=M.mel(u);const er={},in_={};let r1;const bas=B.map((l,i)=>{const e=el(`<div class="carton" style="left:${W*.62}px;top:${i*pas}px;width:${t+20}px;height:${t}px;border-radius:30px;display:grid;place-items:center${im?';background:#E6D9FF':''}">${im?`<div style="width:${t*.8}px">${KPA.objet(l)}</div>`:`<span class="lettre" style="font-size:${t*.62}px">${l.toLowerCase()}</span>`}</div>`,z);e._l=l;return e});let ok=0;
  s.annonce([im?'paires_im':'paires']);const src=[];await new Promise(r=>{A.forEach((l,i)=>{const e=el(`<div style="left:${W*.12}px;top:${i*pas}px;width:${t}px;height:${t}px">${KPA.cristal(COUL[i])}<span class="lettre" style="position:absolute;inset:0;display:grid;place-items:center;font-size:${t*.47}px">${l}</span></div>`,z);e.firstElementChild.style.cssText='width:100%;height:100%';e._l=l;src.push(e);
    U.glisser(s,e,()=>bas.filter(b=>!b._pris),b=>{if(b._l===l){b._pris=1;U.caler(e,b);e.style.scale='.62';e.style.translate=`${parseFloat(e.style.translate)-t*.5}px ${parseFloat(e.style.translate.split(' ')[1])-t*.3}px`;const q=U.pos(b);U.eclat(q.x,q.y,24);KPA.Son.fx('bien');c.g.joie();b.classList.remove('brille');b.style.background='#FFF3C4';ok++;const a=!er[l]&&!in_[l];fini(c,(im?'nom:':'min:')+l,{ok:true,autonome:a,erreurs:er[l]?er[l].n:0,indices:in_[l]||0,confondu:er[l]&&er[l].c});s.dire(im?['mot_'+l]:['nom_'+l]);if(ok===u.length)setTimeout(r,1300);return true}
-    er[l]=er[l]||{n:0,c:b._l};er[l].n++;KPA.Son.fx('doux');b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),450);if(er[l].n>=2){bas.find(x=>x._l===l).classList.add('brille');s.dire(['ca_'+l,'solution_paire'])}else s.dire(['ca_'+l,presque()]);return false},()=>s.dire('nom_'+l))});
+    er[l]=er[l]||{n:0,c:b._l};er[l].n++;KPA.Son.fx('doux');b.classList.add('nope');setTimeout(()=>b.classList.remove('nope'),450);if(er[l].n>=2){bas.find(x=>x._l===l).classList.add('brille');s.dire(['ca_'+l,'solution_paire'])}else{hate(c,.5);KPA.ecoute(c,{avant:['ca_'+l,300]},er[l].n).then(()=>KPA.melanger(bas.filter(x=>!x._pris),['top']))}return false},()=>s.dire('nom_'+l))});
   c.aider=()=>{const e=src.find(x=>!x._fini);if(!e)return;in_[e._l]=1;e.classList.add('brille');setTimeout(()=>e.classList.remove('brille'),2500);bas.find(b=>b._l===e._l).classList.add('brille');s.dire('solution_paire')}});
  c.aider=null;await s.dire(bravo())};
 // 04 Le memory (entraînement : ne compte pas comme preuve de maîtrise)

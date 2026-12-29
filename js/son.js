@@ -24,7 +24,7 @@ const A=KPA.Son={vol,pret:false,surVoix:()=>{},
    if(typeof id==='number'){await new Promise(r=>setTimeout(r,id));continue}
    const b=await A.clip(id);if(j!==jeton){fini=false;break}
    if(!b||c.state!=='running'){await new Promise(r=>setTimeout(r,700));continue}
-   await new Promise(r=>{const s=c.createBufferSource();s.buffer=b;s.connect(bus.voix);courant={s,r};s.onended=r;s.start();setTimeout(r,b.duration*1000+400)});courant=null}
+   await new Promise(r=>{const s=c.createBufferSource();s.buffer=b;s.connect(bus.voix);courant={s,r};s.onended=r;s.start();setTimeout(r,b.duration*1000+400)});courant=null;if(j===jeton&&A.surClip)A.surClip(id)}
   if(j===jeton){A.surVoix(false);if(c)bus.duck.gain.setTargetAtTime(1,c.currentTime,.35)}return fini&&j===jeton},
  taire(tout=true){if(tout)jeton++;if(courant){try{courant.s.stop()}catch(e){}courant.r();courant=null}if(tout){A.surVoix(false);if(ctx)bus.duck.gain.setTargetAtTime(1,ctx.currentTime,.2)}},
  async fx(id,g=1,taux=1){if(!ctx||ctx.state!=='running')return;const b=await A.clip('fx_'+id);if(!b)return;const s=ctx.createBufferSource(),k=ctx.createGain();k.gain.value=g;s.playbackRate.value=taux;s.buffer=b;s.connect(k);k.connect(bus.bruitages);s.start()},

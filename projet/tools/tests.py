@@ -54,6 +54,14 @@ with sync_playwright() as p:
     # concert
     g.click('text=Retour au jeu');g.wait_for_timeout(400);g.evaluate(RAPIDE);g.evaluate("()=>{const p=KPA.profils[0];p.missions=7;p.possede.push('ami:plume');p.look.ami='plume';KPA.dureeConcert=5000;KPA.choisirProfil(p);void KPA.X.concert()}");g.wait_for_timeout(900);g.click("[aria-label=\"Inviter l'autre joueuse\"]");g.screenshot(path='/tmp/t_cprep.png');g.click('[aria-label="Commencer le concert"]',force=True);g.wait_for_timeout(1500);g.mouse.click(300,250);g.mouse.click(900,220);g.wait_for_timeout(120);g.screenshot(path='/tmp/t_concert.png');g.wait_for_function('KPA.profil.concerts===1',timeout=20000);T('concert à deux joué en entier',True)
     g.evaluate("()=>{KPA.U.REPOS=1500;void KPA.X.monde()}");g.wait_for_timeout(5000);T('mise en veille sans toucher',g.evaluate("KPA.U.dort&&document.documentElement.classList.contains('dort')"));g.mouse.click(5,400);g.wait_for_timeout(300);T('un toucher réveille',g.evaluate("!KPA.U.dort"));g.evaluate("KPA.U.REPOS=0")
+    # œuf : seules les réussites du premier coup le réchauffent ; éclosion et goûter
+    T('œuf : premier coup seulement',g.evaluate("()=>{const p=KPA.profil;p.oeuf={n:0};p.bebes=[];const c={p,s:KPA.cour,res:[],gagnes:0,maj(){}};KPA.fini(c,'nom:A',{ok:true,autonome:false,erreurs:1});const a=p.oeuf.n;KPA.fini(c,'nom:A',{ok:true,autonome:true});return a===0&&p.oeuf.n===1}"))
+    g.evaluate("KPA.profil.oeuf.n=5;void KPA.X.nid()");g.wait_for_timeout(900)
+    for _ in range(4):g.mouse.click(666,400);g.wait_for_timeout(300)
+    g.wait_for_selector('.fruit',timeout=9000);g.wait_for_timeout(400);T('bébé éclos',g.evaluate("KPA.profil.bebes.length===1&&KPA.profil.oeuf.n===0"))
+    P=g.evaluate("()=>{const r=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.bottom]};return[r(document.querySelector('.fruit')),r(document.querySelector('[aria-label=\"bébé 1\"]'))]}");g.mouse.move(*P[0][:2]);g.mouse.down();g.mouse.move((P[0][0]+P[1][0])/2,500);g.mouse.move(*P[1][:2]);g.mouse.up();g.wait_for_timeout(200);T('fruit visible et bébé nourri',P[0][2]<800 and g.evaluate("KPA.profil.bebes[0].m===1"))
+    # temps de jeu
+    g.evaluate("()=>{const p=KPA.profil;p.sessions=[{d:Date.now()-9e6,f:Date.now()-8e6,s:900}]}");g.mouse.click(600,200);g.wait_for_timeout(6500);T('session de jeu enregistrée',g.evaluate("KPA.profil.sessions.length===2&&KPA.profil.sessions[1].s>=5"),g.evaluate("JSON.stringify(KPA.profil.sessions[1])"))
     # limite de temps
     g.evaluate("()=>{KPA.profil.reglages.maxJour=10;KPA.Moteur.jour(KPA.profil).s=700;void KPA.X.mission()}");g.wait_for_timeout(500);T('durée maximale respectée',g.locator('.rail').count()==0)
     g.evaluate("()=>{KPA.profil.reglages.maxJour=0}")

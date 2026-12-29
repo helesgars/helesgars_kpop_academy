@@ -3,7 +3,7 @@ import sys,random,json,time
 from playwright.sync_api import sync_playwright
 random.seed(5)
 INFO="""()=>{const s=KPA.cour,U=KPA.U;if(!s)return{};const q=s.consigne||[],vis=e=>{const b=e.getBoundingClientRect();return b.width?{x:b.left+b.width/2,y:b.top+b.height/2,w:b.width,h:b.height}:null};
-const E=[...s.e.querySelectorAll('.zone .choix, .zone .etoile-tombe, .badge')].filter(b=>!b.classList.contains('efface')&&!b.classList.contains('pris')&&(!b.classList.contains('gagne')||(q[0]||'').startsWith('voici'))&&!b._f).map(b=>({l:b.getAttribute('aria-label'),...vis(b)})).filter(b=>b.x!==undefined&&b.y>20&&b.w>40);
+const E=[...s.e.querySelectorAll('.zone .choix, .zone .etoile-tombe, .badge')].filter(b=>!b.classList.contains('efface')&&!b.classList.contains('somme')&&!b.classList.contains('pris')&&(!b.classList.contains('gagne')||(q[0]||'').startsWith('voici'))&&!b._f).map(b=>({l:b.getAttribute('aria-label'),...vis(b)})).filter(b=>b.x!==undefined&&b.y>20&&b.w>40);
 let L=null;for(const c of q){const m=/^(trouve|touche|chasse|pluie|son|nom|trace)_([A-Z])$/.exec(c);if(m)L=m}
 const T=[...s.e.querySelectorAll('.tire')].filter(e=>!e._fini&&e.isConnected).map(e=>({l:e._l,...vis(e)})),B=[...s.e.querySelectorAll('.zone .carton')].filter(e=>e._l&&!e._pris).map(e=>({l:e._l,...vis(e)}));
 const C=[...s.e.querySelectorAll('.carte')].filter(e=>!e._f&&!e.classList.contains('vue')).map(e=>({l:e._d.l,...vis(e)}));
@@ -20,7 +20,7 @@ class Bot:
         for i in range(1,7): b.g.mouse.move(o['x']+(c['x']-o['x'])*i/6,o['y']+(c['y']-o['y'])*i/6)
         b.g.mouse.up()
     def pas(b):
-        a=b.g.evaluate("()=>{const s=KPA.cour;if(!s||!s.essai)return null;const a=s.essai();if(!a)return{t:'attend'};const k=KPA.U.k;for(const n of['x','y','x2','y2'])if(n in a)a[n]*=k;return a}")
+        a=b.g.evaluate("()=>{const s=KPA.cour;if(s&&(s.gel||s.e.querySelector('.modele')))return{t:'attend'};if(!s||!s.essai)return null;const a=s.essai();if(!a)return{t:'attend'};const k=KPA.U.k;for(const n of['x','y','x2','y2'])if(n in a)a[n]*=k;return a}")
         if a:
             if a['t']=='attend':return 'attend'
             if a['t']=='tenir':
@@ -52,9 +52,9 @@ class Bot:
             E=i['E'];L=i.get('L')
             if 'touche_cristal' in q: b.tap(E[0]);return 'cristal'
             for m,v in(('eval_ma','MA'),('eval_li','LI'),('eval_so','SO')):
-                if m in q:L=v
-            good=[e for e in E if e['l'] and L and e['l'].upper()==L] or([E[0]] if len(E)==1 or 'eval_mot' in q else []);bad=[e for e in E if e not in good]
-            if bad and random.random()<b.rate: b.tap(random.choice(bad));b.err+=1;return 'erreur'
+                if m in q.split():L=v
+            good=[e for e in E if e['l'] and L and e['l'].upper()==L] or([E[0]] if (len(E)==1 and 'pluie' not in q and 'chasse' not in q) or 'eval_mot' in q else []);bad=[e for e in E if e not in good]
+            if bad and good and random.random()<b.rate: b.tap(random.choice(bad));b.err+=1;return 'erreur'
             if good: b.tap(good[0]);return 'bon'
         return None
     def jusqua(b,js,mx=100,nom=''):

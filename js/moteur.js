@@ -13,7 +13,7 @@ const M=KPA.Moteur={mel,PAUSE,
   if(res.confondu)n.conf[res.confondu]=(n.conf[res.confondu]||0)+1;
   if(res.autonome){n.ok++;n.suite++;if(n.jd!==j){n.jours++;n.jd=j}
    // le niveau ne monte que si la révision était due : une seule bonne réponse ne suffit jamais
-   if(t>=n.pro||n.niv<2){n.niv=Math.min(7,Math.max(1,n.niv)+1);if(n.niv>=4&&n.jours<2)n.niv=3;n.pro=t+PAUSE[n.niv]*(.9+Math.random()*.2)}}
+   if(t>=n.pro||n.niv<2){n.niv=Math.min(7,Math.max(1,n.niv)+1);if(n.niv>=4&&n.jours<2)n.niv=3;if(n.niv>=3&&n.suite<2)n.niv=2;n.pro=t+PAUSE[n.niv]*(.9+Math.random()*.2)}}
   else{n.suite=0;if(res.ok)n.aide++;n.ko+=res.erreurs||0;n.niv=Math.max(1,n.niv-(n.niv>3?2:n.niv>1?1:0));n.pro=t}
   p.recent=(p.recent||[]).concat(res.autonome?1:0).slice(-14);const jr=M.jour(p);jr.q++;if(res.autonome)jr.ok++},
  jour(p){const j=KPA.Sauv.jour();return p.jours[j]||(p.jours[j]={s:0,q:0,ok:0,sess:0,jeux:{},lettres:[]})},
@@ -34,7 +34,7 @@ const M=KPA.Moteur={mel,PAUSE,
   const proche=x=>type==='min'?mn.includes(x.toLowerCase()):pr.includes(x),conf=(p.notions[type+':'+l]||{}).conf||{};
   const sc=x=>(proche(x)?(d<2?-6:2.5):0)+(conf[x]?(d<1?-3:3):0)+(intro.includes(x)?1.2:0)+Math.random()*3;
   return pool.map(x=>({x,s:sc(x)})).sort((a,b)=>b.s-a.s).slice(0,n).map(o=>o.x)},
- nbChoix:d=>[2,3,4,5][d],
+ nbChoix:d=>[3,3,4,5][d],
  nouvelles(p){const it=M.introduites(p),fr=it.filter(l=>p.notions['nom:'+l].niv<2).length,mi=it.filter(l=>p.notions['nom:'+l].niv<3).length,reste=KPA.ORDRE.filter(l=>!it.includes(l)),t=M.taux(p);let n=fr>=5||mi>=14?0:fr>=3||mi>=9?1:t<.5?1:t>.85?3:2;if(!it.length)n=3;
   const f=(p.reglages.focus||[]).filter(l=>reste.includes(l));return[...f,...reste.filter(l=>!f.includes(l))].slice(0,n)},
  // une mission = révision, découverte, jeux variés, final
@@ -70,6 +70,7 @@ const M=KPA.Moteur={mel,PAUSE,
   if(conf[0]){const[k,c]=conf[0],l=k.slice(-1);o.push(k.startsWith('son')?`Les sons de ${l} et ${c} sont parfois confondus : dites-les en allongeant le son, l'un après l'autre.`:`${l} et ${c} sont parfois confondues : tracez-les côte à côte avec le doigt en nommant la différence.`)}
   const due=Object.keys(p.notions).filter(k=>p.notions[k].niv>=3&&Date.now()>p.notions[k].pro).length;if(due)o.push(`${due} notion${due>1?'s':''} à réviser : une mission courte suffit, le jeu les choisit tout seul.`);
   if(M.taux(p)<.5&&(p.recent||[]).length>8)o.push('Les derniers exercices étaient difficiles : le jeu a réduit les nouveautés. Vous pouvez aussi baisser la difficulté.');
+  const pj=Object.keys(p.jours).sort().slice(-3).reduce((a,k)=>[a[0]+(p.jours[k].pif||0),a[1]+(p.jours[k].q||0)],[0,0]);if(pj[1]>=12&&pj[0]/pj[1]>.2)o.push('Beaucoup de réponses très rapides et fausses ces derniers jours : elle tape sans doute au hasard. Le jeu ralentit alors le rythme. Jouer cinq minutes à côté d’elle en demandant « tu entends quelle lettre ? » aide beaucoup.');
   if(!o.length)o.push('Tout va bien : deux ou trois petites missions par semaine suffisent pour ancrer les acquis.');return{textes:o,conf}}
 };
 })();

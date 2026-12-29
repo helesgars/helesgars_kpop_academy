@@ -15,7 +15,7 @@ await Promise.all([...imgs,document.fonts&&document.fonts.ready]);j.style.width=
 addEventListener('pointerdown',()=>{KPA.reveille=true;KPA.Son.reveiller()},true);
 KPA.X.accueil();b.style.opacity=0;setTimeout(()=>b.remove(),500);
 // temps de jeu réel (écran visible, joueuse choisie, activité récente)
-let act=Date.now();addEventListener('pointerdown',()=>act=Date.now(),true);setInterval(()=>{const p=KPA.profil;if(!p||document.hidden||Date.now()-act>9e4)return;KPA.Moteur.jour(p).s+=5;p.temps+=5},5000);
+let act=Date.now();addEventListener('pointerdown',()=>act=Date.now(),true);setInterval(()=>{const p=KPA.profil;if(!p||document.hidden||Date.now()-act>9e4)return;KPA.Moteur.jour(p).s+=5;p.temps+=5;const t=Date.now(),z=p.sessions||(p.sessions=[]),d=z[z.length-1];if(d&&t-d.f<6e5){d.s+=5;d.f=t}else z.push({d:t-5e3,f:t,s:5});if(z.length>120)z.splice(0,z.length-120)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)KPA.enregistrer()});
 document.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('dragstart',e=>e.preventDefault());
 KPA.pret=true;
