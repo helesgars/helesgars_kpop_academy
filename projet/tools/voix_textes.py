@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+# Toutes les phrases dites par le jeu. Modifier ici puis relancer gen_audio.py
+# noms des lettres écrits comme ils se prononcent (« heu » : écrit « eu », la voix dirait « u »)
+NOM=dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ",["a","bé","cé","dé","heu","effe","gé","hache","i","ji","ka","elle","ème","ène","o","pé","ku","erre","esse","té","u","vé","double vé","ixe","i grec","zède"]))
+MOT={'A':"avion",'B':"ballon",'C':"cadeau",'D':"domino",'E':"melon",'F':"fleur",'G':"gâteau",'H':"hibou",'I':"igloo",'J':"jupe",'K':"kiwi",'L':"lune",'M':"mouton",'N':"nuage",'O':"orange",'P':"papillon",'Q':"quille",'R':"robot",'S':"soleil",'T':"tortue",'U':"usine",'V':"voiture",'W':"wagon",'X':"xylophone",'Y':"yoyo",'Z':"zèbre"}
+L={}
+for c,n in NOM.items():
+    m=MOT[c]
+    L['nom_'+c]=f"{n} !"
+    L['mot_'+c]=f"{'une' if c in 'FJLOQTUV' else 'un'} {m}."
+    L['trouve_'+c]=f"Peux-tu trouver la lettre, {n} ?"
+    L['touche_'+c]=f"Touche la lettre, {n} !"
+    L['chasse_'+c]=f"Trouve toutes les lettres, {n}, cachées dans la ville !"
+    L['pluie_'+c]=f"Attrape les étoiles avec la lettre, {n} !"
+    L['voici_'+c]=f"Voici la lettre, {n} !"
+    L['comme_'+c]=(f"{n} ! Comme dans {m} !" if c in 'EHQ' else f"{n} ! Comme {m} !" if c in 'IUKONGX' else f"{n}, comme {m}.")
+    L['trace_'+c]=f"Avec ton doigt, trace la lettre, {n}. Suis l'étoile !"
+    L['oui_'+c]=f"Oui ! C'est la lettre, {n} !"
+    L['ca_'+c]=f"Ça, c'est la lettre, {n}."
+    L['dans_'+c]=f"comme dans {m}."
+    L['petit_'+c]=f"La lettre {n} s'écrit aussi comme ça, en minuscule."
+G={
+'bienvenue':"Bienvenue à la Ka-pop Académie !",'touche_jouer':"Touche la grande étoile pour commencer !",
+'qui_joue':"Coucou ! Qui joue aujourd'hui ? Touche ton image !",'nouveau_profil':"Bienvenue ! Choisis ta chanteuse préférée !",
+'choisis_couleur':"Super choix ! Maintenant, choisis ta couleur préférée !",'choisis_symbole':"Choisis ton symbole magique. Il te servira à te retrouver !",'c_est_parti':"C'est parti !",
+'moi_soline':"Coucou ! Moi, c'est Soline ! J'adore chanter au soleil !",'moi_naia':"Salut ! Je suis Naïa ! J'adore danser comme les vagues !",'moi_luna':"Bonjour ! Moi, c'est Luna ! J'adore la musique et les étoiles !",
+'histoire1':"À Mélodia, la ville de la musique, tout le monde chante et tout le monde danse.",
+'histoire2':"Notre musique vient des cristaux magiques. Dans chaque cristal, il y a une lettre !",
+'histoire3':"Mais un matin, un petit monstre très coquin a éternué si fort, que tous les cristaux se sont envolés !",
+'histoire4':"Tu veux bien nous aider à les retrouver ? Ensemble, on va préparer un immense concert !",
+'eval0':"D'abord, éclate les bulles magiques ! Touche-les avec ton doigt !",'eval1':"Bravo ! Fais glisser l'étoile jusqu'au micro !",'eval2':"Regarde, des cristaux ! Écoute bien, et touche le bon !",
+'eval_fin':"Merci ! Tu as réveillé les premiers cristaux ! La ville commence à briller !",'eval_jsp':"Si tu ne sais pas, ce n'est pas grave ! Touche le nuage.",
+'eval_min':"Retrouve la petite lettre qui va avec la grande !",'eval_son':"Écoute bien. Quelle lettre entends-tu au début ?",
+'eval_ma':"Trouve la syllabe, ma !",'eval_li':"Trouve la syllabe, li !",'eval_so':"Trouve la syllabe, so !",'eval_mot':"Que dit ce mot ? Touche la bonne image !",
+'carte':"Voici la carte ! Touche la ville qui brille pour y aller !",'carte_ville':"Mélodia, la ville de la musique !",'bientot':"Ce monde dort encore. Il se réveillera bientôt !",
+'ville':"Touche l'étoile qui brille pour commencer ta mission !",'mission_non':"Pas encore ! Commence par l'étoile qui brille.",
+'mission_go1':"C'est parti pour une nouvelle mission !",'mission_go2':"On y va ! Les cristaux nous attendent !",'mission_go3':"Prête ? La ville a besoin de toi !",
+'libre':"Choisis le jeu que tu préfères !",
+'j_lettre':"La lettre magique !",'j_chasse':"La chasse aux lettres !",'j_paires':"Les paires magiques !",'j_memory':"Le mémori !",'j_pluie':"La pluie d'étoiles !",'j_trace':"Le tracé magique !",'j_micro':"Le micro magique !",'j_puzzle':"Le puzzle magique !",
+'nouvelle':"Oh ! Un nouveau cristal ! Regarde bien !",'touche_cristal':"Touche le cristal pour le réveiller !",
+'paires':"Fais glisser chaque grande lettre vers sa petite lettre !",'paires_im':"Fais glisser chaque lettre vers son image !",
+'memory':"Retourne les cartes, et trouve celles qui vont ensemble !",'memory_im':"Retourne les cartes. Trouve la lettre, et l'image qui va avec !",
+'micro':"Le micro magique va chanter. Écoute bien le début !",'micro_q':"Quelle lettre entends-tu au début ?",
+'puzzle':"Trouve la bonne lettre pour gagner un morceau d'image !",'puzzle_pose':"Super ! Pose le morceau à sa place !",'puzzle_fin':"Waouh ! L'image est terminée !",
+'trace_encore':"Repars de l'étoile, tout doucement.",'trace_trait':"Très bien ! Encore un trait !",
+'bravo1':"Bravo !",'bravo2':"Super !",'bravo3':"Génial !",'bravo4':"Oui, c'est ça !",'bravo5':"Tu es formidable !",'bravo6':"Magnifique !",'bravo7':"Quelle championne !",'bravo8':"Waouh, bien joué !",'bravo9':"Tu as l'oreille d'une vraie star !",'bravo10':"C'est exactement ça !",'bravo11':"Parfait !",'bravo12':"Tu brilles !",
+'effort1':"Tu n'as pas abandonné, bravo !",'effort2':"Bravo, tu as bien cherché !",'effort3':"Tu y es arrivée !",
+'presque1':"Presque ! On essaie encore ensemble ?",'presque2':"Bonne idée ! Écoute encore une fois.",'presque3':"Pas tout à fait. Regarde bien !",'presque4':"Essaye encore ! Tu vas y arriver !",
+'indice':"Je t'aide un peu. Regarde, le bon cristal brille !",'solution':"Regarde, c'est ici ! Touche avec moi !",'solution_paire':"Regarde ! Ils vont ensemble !",
+'plus_facile':"On fait une petite pause rigolote ! Éclate les bulles !",
+'cristaux':"Tu as gagné des cristaux !",'coffre':"Touche le coffre pour l'ouvrir !",'gagne_objet':"Regarde ce que tu as gagné ! C'est pour toi !",'gagne_tenue':"Bravo ! Tu as gagné une nouvelle tenue !",'gagne_carte':"Tu as une nouvelle carte de collection !",
+'gagne_filou':"Oh ! Un petit renard étoilé ! Il s'appelle Filou, et il veut être ton ami !",'gagne_plume':"Voici Plume, le chat ailé ! Il veut t'accompagner !",'gagne_bidouille':"Le petit monstre s'appelle Bidouille. Il est désolé d'avoir éternué ! Maintenant, c'est ton ami !",
+'fin_mission':"Mission réussie ! Grâce à toi, la ville retrouve sa musique !",'fin_pause':"Tu as très bien travaillé. C'est le moment de faire une petite pause !",'fin_temps':"C'est fini pour aujourd'hui ! Tes trésors t'attendent. À bientôt !",'fin_encore':"Touche l'étoile pour continuer, ou la maison pour t'arrêter.",'appris':"Regarde tous les cristaux que tu as fait briller !",
+'loge':"Bienvenue dans ta loge ! Touche ce qui te plaît !",'loge_achat':"Tu veux le garder ? Touche les cristaux !",'loge_pas_assez':"Encore quelques cristaux, et il sera à toi ! Joue une mission pour en gagner.",'loge_mission':"Tu le gagneras pendant une mission !",'loge_achete':"C'est à toi ! Ça te va très bien !",'loge_favori':"C'est rangé dans ton armoire !",
+'album':"Voici tes cartes ! Touche une carte pour l'écouter.",
+'concert_prep':"Prépare ton concert ! Choisis ce que tu aimes.",'concert_go':"Grâce à toi, le concert peut commencer !",'concert_touche':"Touche l'écran pour lancer des étoiles !",'concert_fin':"Merci ! Merci ! Quel concert magnifique !",'concert_non':"La scène ouvrira après quelques missions !",
+'finale':"Tous les cristaux de la ville sont réveillés ! C'est l'heure du grand concert !",
+'aide':"Touche la grande bulle pour écouter encore la consigne.",'pause':"Tu veux continuer, ou t'arrêter ?",
+'chante':"La la la la !",'bidou1':"Atchoum !",'bidou2':"Hi hi hi !",
+}
+for c in 'YQHD': L['mot_'+c]=f"C'est {'une' if c=='Q' else 'un'} {MOT[c]} !"
+# missions supplémentaires : textes lus directement dans le jeu (game/js/missions.js)
+import re as _re,os as _os
+_q=0
+for _l in open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'../game/js/missions.js'),encoding='utf8'):
+    _m=_re.match(r'''\s+\['(\w+)',"(.+)"\]''',_l)
+    if _m: G['m_%d'%(13+_q)]=_m[2];_q+=1
+assert _q==48,_q
+G.update({'j_objets':"Les objets mystères !",'j_mot':"Le mot secret !",'objets':"Quelle image commence comme ça ? Écoute bien !",'objets_q':"Quelle image commence pareil ?",
+'mot_go':"Touche chaque lettre qui brille, pour réveiller le mot !",'mot_fin':"Et tous ensemble, ça fait :",
+'quartier_parc':"Bienvenue au parc des ballons ! Pompon le lapin a besoin de toi !",'quartier_marche':"Bienvenue au marché des douceurs ! Praline le panda t'attend !",'quartier_port':"Bienvenue au port des lumières ! Le petit dragon Flammèche a besoin d'aide !",'quartier_jardin':"Bienvenue au jardin des étoiles ! Opale la licorne est si contente de te voir !",
+'quartier_ouvre':"Un nouveau quartier vient de s'ouvrir ! On y va ?",'quartier_non':"Ce quartier s'ouvrira bientôt. Termine d'abord les missions d'ici !",'rejouer':"On rejoue cette mission ? Super idée !",
+'gagne_pompon':"Regarde ! C'est Pompon le lapin ! Il veut être ton ami !",'gagne_praline':"Praline le panda veut danser avec toi ! C'est ton nouvel ami !",'gagne_flammeche':"Le petit dragon Flammèche t'adore ! C'est ton nouvel ami !",'gagne_opale':"Opale la petite licorne veut rester avec toi ! C'est ton amie !",
+'finale_quartier':"Tu as réussi toutes les missions du quartier ! C'est l'heure du concert !",'finale_totale':"Incroyable ! Tu as réussi toutes les missions de la ville ! Quelle star !"})
+L.update(G)
+# mots pour l'évaluation
