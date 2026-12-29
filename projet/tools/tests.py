@@ -62,6 +62,10 @@ with sync_playwright() as p:
     P=g.evaluate("()=>{const r=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.bottom]};return[r(document.querySelector('.fruit')),r(document.querySelector('[aria-label=\"bébé 1\"]'))]}");g.mouse.move(*P[0][:2]);g.mouse.down();g.mouse.move((P[0][0]+P[1][0])/2,500);g.mouse.move(*P[1][:2]);g.mouse.up();g.wait_for_timeout(200);T('fruit visible et bébé nourri',P[0][2]<800 and g.evaluate("KPA.profil.bebes[0].m===1"))
     # temps de jeu
     g.evaluate("()=>{const p=KPA.profil;p.sessions=[{d:Date.now()-9e6,f:Date.now()-8e6,s:900}]}");g.mouse.click(600,200);g.wait_for_timeout(6500);T('session de jeu enregistrée',g.evaluate("KPA.profil.sessions.length===2&&KPA.profil.sessions[1].s>=5"),g.evaluate("JSON.stringify(KPA.profil.sessions[1])"))
+    # mode à deux : les deux profils sont enregistrés et comptent leur temps, l'invitée jamais
+    T('à deux : deux sauvegardes',g.evaluate("async()=>{const[a,b]=KPA.profils;KPA.choisirProfil(a);KPA.duo=[a,b];b.cristaux=777;await KPA.enregistrer();return(await KPA.Sauv.lire('profil:'+b.id)).cristaux===777&&(await KPA.Sauv.lire('profil:'+a.id)).cristaux===a.cristaux}"))
+    T('à deux : temps compté pour chacune',g.evaluate("async()=>{const q=KPA.duo.map(p=>p.temps);window.dispatchEvent(new PointerEvent('pointerdown'));await new Promise(r=>setTimeout(r,6000));return KPA.duo.every((p,i)=>p.temps>q[i])}"))
+    T('à deux : invitée non enregistrée',g.evaluate("async()=>{const i=KPA.nouveauProfil('luna','#fff','lune');i.invite=true;KPA.duo=[KPA.profils[0],i];await KPA.enregistrer();const r=await KPA.Sauv.lire('profil:'+i.id);void KPA.X.monde();return r===null&&KPA.duo===null}"))
     # limite de temps
     g.evaluate("()=>{KPA.profil.reglages.maxJour=10;KPA.Moteur.jour(KPA.profil).s=700;void KPA.X.mission()}");g.wait_for_timeout(500);T('durée maximale respectée',g.locator('.rail').count()==0)
     g.evaluate("()=>{KPA.profil.reglages.maxJour=0}")

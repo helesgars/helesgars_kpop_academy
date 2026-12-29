@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 random.seed(5)
 INFO="""()=>{const s=KPA.cour,U=KPA.U;if(!s)return{};const q=s.consigne||[],vis=e=>{const b=e.getBoundingClientRect();return b.width?{x:b.left+b.width/2,y:b.top+b.height/2,w:b.width,h:b.height}:null};
 const E=[...s.e.querySelectorAll('.zone .choix, .zone .etoile-tombe, .badge')].filter(b=>!b.classList.contains('efface')&&!b.classList.contains('somme')&&!b.classList.contains('pris')&&(!b.classList.contains('gagne')||(q[0]||'').startsWith('voici'))&&!b._f).map(b=>({l:b.getAttribute('aria-label'),...vis(b)})).filter(b=>b.x!==undefined&&b.y>20&&b.w>40);
-let L=null;for(const c of q){const m=/^(trouve|touche|chasse|pluie|son|nom|trace)_([A-Z])$/.exec(c);if(m)L=m}
+let L=null;for(const c of q){const m=/^(trouve|touche|chasse|pluie|son|nom|trace|cherche|attrape)_([A-Z])$/.exec(c);if(m)L=m}
 const T=[...s.e.querySelectorAll('.tire')].filter(e=>!e._fini&&e.isConnected).map(e=>({l:e._l,...vis(e)})),B=[...s.e.querySelectorAll('.zone .carton')].filter(e=>e._l&&!e._pris).map(e=>({l:e._l,...vis(e)}));
 const C=[...s.e.querySelectorAll('.carte')].filter(e=>!e._f&&!e.classList.contains('vue')).map(e=>({l:e._d.l,...vis(e)}));
 const bul=[...s.e.querySelectorAll('[aria-label=bulle]')].map(vis);const cof=s.e.querySelector('[aria-label=Coffre]'),go=s.e.querySelector('[aria-label=Continuer]'),mic=s.e.querySelector('.zone .flotte:not(button)');
@@ -24,6 +24,8 @@ class Bot:
         if a:
             if a['t']=='attend':return 'attend'
             if a['t']=='tenir':
+                if a['on'] and getattr(b,'bas',False) and getattr(b,'k',None)!=a.get('k'):b.g.mouse.up();b.bas=False
+                b.k=a.get('k')
                 if a['on']!=getattr(b,'bas',False):
                     b.g.mouse.move(a['x'],a['y']);(b.g.mouse.down if a['on'] else b.g.mouse.up)();b.bas=a['on']
                 return 'vol'

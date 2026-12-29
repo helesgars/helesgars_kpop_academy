@@ -1,6 +1,6 @@
 # K-Pop Academy : Les Gardiennes des Lettres — documentation permanente
 
-Version 1.4.0 (29/12/2026). À lire en entier avant toute modification.
+Version 1.5.0 (29/12/2026). À lire en entier avant toute modification.
 
 ## 1. Objectifs
 Jeu web éducatif en français pour des enfants dès 5 ans non lecteurs, jouable en autonomie sur tablette Android (Chrome), de l'alphabet à la lecture autonome. Le parent pilote tout depuis un téléphone Android.
@@ -25,6 +25,7 @@ Le cahier des charges complet du parent est dans la conversation d'origine ; sa 
 | js/jeux.js | les 10 mini-jeux (`KPA.jeux.x = async c => …`) |
 | js/action.js | jeux d'action, pouvoir, portes, grand défi, ordre de déblocage (`KPA.DEBLOQUE`) et rythme des missions (`KPA.rythme`) |
 | js/bebes.js | œuf magique, bébés, nid |
+| js/duo.js | mode à deux : jeux coopératifs, scène, grand concert |
 | js/ecrans.js | accueil, profils, histoire, découverte, cartes, mission, coffre, album |
 | js/loge-concert.js | loge et concerts |
 | js/parent.js | espace parent |
@@ -42,6 +43,8 @@ Ajouter une discipline (chiffres…) : nouveaux types de notions `type:valeur` d
 **Contre les réponses au hasard (ne pas défaire)** : les réponses restent inactives jusqu'à ce que la lettre ait été dite une fois ; après une erreur, pause d'écoute (`KPA.ecoute`, plus longue si les touchers sont rapides), réponses mélangées (`KPA.melanger`), **aucune mauvaise réponse n'est retirée** ; 2e erreur : la réponse est montrée puis à retrouver de mémoire ; 3e : elle brille. Premier coup = 3 cristaux et chaleur pour l'œuf, sinon 1 cristal et fête discrète. Mesure : `hasard.py URL` (1.3.0 : 23 cristaux au hasard contre 50 en réfléchissant ; 1.4.0 : 5 contre 44). Les touchers rapides et faux sont comptés dans `jours[j].pif`.
 
 **Règles de plaisir de jeu** : une seule nouveauté par mission, annoncée par `annonceJeu` ; `profil.intro` garde ce qui a été présenté (une ancienne partie reçoit donc les nouveautés une par une). Action et apprentissage alternés, jeux les moins récents d'abord, grand défi toutes les 6 missions. On ne perd jamais. Tout nouveau jeu d'action doit : utiliser `cible`/`note` pour nourrir le moteur, `boucle` (40 images/s, arrêt automatique), fournir `s.essai` pour le robot et `c.aider`. Le pouvoir compte comme une aide. Vérifier avec `jeux_shot.py L H`.
+
+**Mode à deux** : `KPA.duo=[profil1,profil2]` tant qu'il dure (remis à null par accueil, profils et carte) ; sauvegarde et temps de jeu comptés pour les deux. Jamais de score individuel affiché. Une seule consigne vocale à la fois, dite par l'héroïne de l'enfant concernée. Chacune travaille ses propres lettres. Sans deuxième profil, une invitée (`p.invite`) joue sans être enregistrée. État commun : `etat.duo` (e = éléments installés 0 à 5, n = concerts donnés). Objets `duo:n` = cadeaux du n-ième concert. Vérifier avec `duo_test.py L H`. Tablettes séparées : demanderait une synchronisation, non faite.
 
 ## 4. Règles pédagogiques
 - Appuis : ressources Éduscol (correspondances graphèmes-phonèmes, régularité d'abord, consonnes prolongeables d'abord ; trois écritures en fin de GS ; les occlusives ne sont pas isolées à l'oral en GS).
@@ -101,6 +104,7 @@ Serveur personnel (VMware ou Proxmox) : conteneur Debian, `apt install nginx`, c
 Avant de changer d'adresse : exporter les sauvegardes dans l'espace parent, puis les importer à la nouvelle adresse.
 
 ## 11. Historique
+- **1.5.0** (29/12/2026) : mode à deux (4 jeux coopératifs, scène à préparer, Grand Concert des Deux Sœurs, 3 cadeaux communs).
 - **1.4.0** (29/12/2026) : règle « écouter avant de toucher », œuf magique, 24 bébés et nid, temps de jeu par session. Motif : les enfants tapaient au hasard jusqu'à trouver.
 - **1.3.0** (29/12/2026) : 7 jeux d'action, pouvoirs, portes, grand défi (Coquillon), missions raccourcies à 5 étapes. Motif : les enfants se lassaient après les premières missions.
 - **1.2.1** (29/12/2026) : logo de l'application (`gen_icone.py`). Pour changer l'icône d'une appli installée, changer aussi le nom du fichier.
